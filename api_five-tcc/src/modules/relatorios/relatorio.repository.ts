@@ -114,7 +114,9 @@ export class RelatorioRepository {
         prioridade: ocorrencias.ocor_prioridade,
         criado_em: ocorrencias.criado_em,
         encerrado_em: ocorrencias.encerrado_em,
+        ambiente_id: Ambientes.id_amb,
         ambiente: Ambientes.amb_nome,
+        componentes_id: Componentes.id_compo,
         componente: Componentes.compo_nome,
       })
       .from(ocorrencias)
