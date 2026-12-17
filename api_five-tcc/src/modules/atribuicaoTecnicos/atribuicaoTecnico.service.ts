@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Injectable, InternalServerErrorException, NotFoundException } from "@nestjs/common";
 import { AtribuicaoTecnicoRepository } from "./atribuicaoTecnico.repository";
 import { AtribuirTecnicoDto } from "./dtos/atribuirTecnicoDtos";
 import { UserTipo } from "../common/enums/userTipo.enum";
@@ -56,9 +56,9 @@ export class AtribuicaoTecnicoService {
 
     async listarOcorrenciaDoTecnico(idUser: number) {
         try {
-            return await this.verificaTecnicoExiste(idUser);
+            await this.verificaTecnicoExiste(idUser);
 
-            await this.atribuicaoTecnicoRepository.listarOcorrenciaDoTecnico(idUser);
+            return await this.atribuicaoTecnicoRepository.listarOcorrenciaDoTecnico(idUser);
         } catch (error) {
             if (
                 error instanceof NotFoundException ||
@@ -121,6 +121,15 @@ export class AtribuicaoTecnicoService {
             );
         }
 
+    }
+
+    async assumirOcorrencia(idOcor: number, idUser: number) {
+        await this.verificaOcorrenciaPodeReceberTecnico(idOcor);
+        await this.verificaTecnicoVinculado(idOcor, idUser);
+
+        await this.atribuicaoTecnicoRepository.vincularTecnico(idOcor, { id_user: idUser });
+
+        return { message: 'Ocorrência assumida com sucesso' };
     }
 
 
@@ -189,4 +198,5 @@ export class AtribuicaoTecnicoService {
             );
         }
     }
+
 }
